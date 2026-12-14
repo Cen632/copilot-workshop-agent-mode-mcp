@@ -1,16 +1,43 @@
 :root {
   color-scheme: light;
   --color-page: #f3f6fb;
+  --color-page-glow: #e8edff;
   --color-card: #ffffff;
   --color-text: #202b3c;
   --color-muted: #8290a3;
   --color-border: #e6ebf2;
+  --color-border-soft: rgba(230, 235, 242, 0.8);
   --color-accent: #526ee8;
   --color-accent-hover: #405bd2;
+  --color-on-accent: #ffffff;
   --color-danger: #d65b69;
   --color-danger-hover: #fff0f1;
   --color-item: #f8f9fc;
+  --color-placeholder: #a4afbd;
+  --color-focus-ring: rgba(82, 110, 232, 0.14);
+  --color-focus-outline: rgba(82, 110, 232, 0.35);
   --shadow-card: 0 16px 48px rgba(35, 54, 91, 0.1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-page: #151a24;
+  --color-page-glow: #252e49;
+  --color-card: #202735;
+  --color-text: #e8edf5;
+  --color-muted: #a0adbf;
+  --color-border: #374254;
+  --color-border-soft: rgba(55, 66, 84, 0.8);
+  --color-accent: #91a4ff;
+  --color-accent-hover: #a8b7ff;
+  --color-on-accent: #19213b;
+  --color-danger: #ff9aa5;
+  --color-danger-hover: #3a2932;
+  --color-item: #252e3d;
+  --color-placeholder: #909db0;
+  --color-focus-ring: rgba(145, 164, 255, 0.2);
+  --color-focus-outline: rgba(145, 164, 255, 0.5);
+  --shadow-card: 0 16px 48px rgba(0, 0, 0, 0.28);
 }
 
 * {
@@ -25,7 +52,7 @@ body {
   justify-content: center;
   align-items: flex-start;
   background:
-    radial-gradient(ellipse at 50% 0%, #e8edff 0, transparent 48%),
+    radial-gradient(ellipse at 50% 0%, var(--color-page-glow) 0, transparent 48%),
     var(--color-page);
   color: var(--color-text);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
@@ -36,14 +63,48 @@ body {
   max-width: 520px;
   padding: 36px;
   background: var(--color-card);
-  border: 1px solid rgba(230, 235, 242, 0.8);
+  border: 1px solid var(--color-border-soft);
   border-radius: 20px;
   box-shadow: var(--shadow-card);
 }
 
 .app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   margin-bottom: 28px;
-  text-align: center;
+}
+
+.title-block {
+  min-width: 0;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 11px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-card);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  border-color: var(--color-accent);
+}
+
+.theme-toggle:focus-visible {
+  outline: 3px solid var(--color-focus-outline);
+  outline-offset: 2px;
 }
 
 .eyebrow {
@@ -79,13 +140,13 @@ h1 {
 }
 
 .todo-input::placeholder {
-  color: #a4afbd;
+  color: var(--color-placeholder);
 }
 
 .todo-input:focus-visible {
   border-color: var(--color-accent);
   outline: none;
-  box-shadow: 0 0 0 3px rgba(82, 110, 232, 0.14);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
 
 .btn-add {
@@ -93,7 +154,7 @@ h1 {
   border: 0;
   border-radius: 10px;
   background: var(--color-accent);
-  color: #ffffff;
+  color: var(--color-on-accent);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -110,9 +171,41 @@ h1 {
 
 .btn-add:focus-visible,
 .btn-delete:focus-visible,
-.todo-item input:focus-visible {
-  outline: 3px solid rgba(82, 110, 232, 0.35);
+.todo-item input:focus-visible,
+.filter-button:focus-visible {
+  outline: 3px solid var(--color-focus-outline);
   outline-offset: 2px;
+}
+
+.filters {
+  display: flex;
+  gap: 8px;
+  margin: -8px 0 18px;
+}
+
+.filter-button {
+  min-height: 36px;
+  padding: 7px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-card);
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.filter-button:hover {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.filter-button[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 700;
 }
 
 .todo-list {
@@ -212,6 +305,11 @@ h1 {
 }
 
 @media (max-width: 360px) {
+  .app-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
   .todo-form {
     align-items: stretch;
     flex-direction: column;
@@ -219,5 +317,15 @@ h1 {
 
   .btn-add {
     min-height: 46px;
+  }
+
+  .filters {
+    gap: 6px;
+  }
+
+  .filter-button {
+    flex: 1;
+    padding-right: 6px;
+    padding-left: 6px;
   }
 }
