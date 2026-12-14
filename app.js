@@ -63,6 +63,15 @@ function applyFilterPreference(filter) {
   });
 }
 
+// 安全保存篩選條件；儲存失敗時仍可在目前頁面套用篩選。
+function saveFilterPreference(filter) {
+  try {
+    localStorage.setItem(filterPreferenceKey, filter);
+  } catch (error) {
+    console.warn('保存篩選條件失敗，目前頁面仍會套用所選篩選。', error);
+  }
+}
+
 // 取得使用者手動選擇的主題；沒有設定時回傳 null。
 function loadThemePreference() {
   try {
@@ -186,7 +195,7 @@ systemTheme.addEventListener('change', (event) => {
 filterButtons.forEach((button) => {
   button.addEventListener('click', () => {
     activeFilter = button.dataset.filter;
-    localStorage.setItem(filterPreferenceKey, activeFilter);
+    saveFilterPreference(activeFilter);
     applyFilterPreference(activeFilter);
     render();
   });
