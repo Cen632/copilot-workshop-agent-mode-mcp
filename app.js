@@ -123,7 +123,7 @@ function render() {
   } else if (activeFilter === 'active' && visibleTodos.length === 0) {
     emptyState.textContent = '沒有未完成的待辦事項。';
   } else if (activeFilter === 'completed' && visibleTodos.length === 0) {
-    emptyState.textContent = '沒有已完成的待辦事項。';
+    emptyState.textContent = '目前沒有已完成的事項。項目仍保留在清單中，可切回「全部」查看。';
   }
   remainingCount.textContent = `未完成:${todos.filter((todo) => !todo.completed).length} 項`;
   const completedCount = todos.filter((todo) => todo.completed).length;
