@@ -11,10 +11,11 @@ const themeIcon = document.getElementById('theme-icon');
 const themeLabel = document.getElementById('theme-label');
 const filterButtons = document.querySelectorAll('.filter-button');
 const themePreferenceKey = 'todo-theme-preference';
+const filterPreferenceKey = 'todo-filter-preference';
 const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
 
 let todos = loadTodos();
-let activeFilter = 'all';
+let activeFilter = loadFilterPreference();
 let themePreference = loadThemePreference();
 
 // 讀取並檢查已保存的資料，避免格式錯誤的項目影響清單。
@@ -41,6 +42,24 @@ function loadTodos() {
 // 將目前的清單狀態保存到瀏覽器。
 function saveTodos() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+}
+
+// 取得並驗證使用者上次選擇的篩選條件。
+function loadFilterPreference() {
+  try {
+    const preference = localStorage.getItem(filterPreferenceKey);
+    return ['all', 'active', 'completed'].includes(preference) ? preference : 'all';
+  } catch (error) {
+    console.warn('讀取篩選條件失敗，將使用「全部」。', error);
+    return 'all';
+  }
+}
+
+// 更新篩選按鈕的選中狀態。
+function applyFilterPreference(filter) {
+  filterButtons.forEach((filterButton) => {
+    filterButton.setAttribute('aria-pressed', String(filterButton.dataset.filter === filter));
+  });
 }
 
 // 取得使用者手動選擇的主題；沒有設定時回傳 null。
@@ -145,9 +164,8 @@ systemTheme.addEventListener('change', (event) => {
 filterButtons.forEach((button) => {
   button.addEventListener('click', () => {
     activeFilter = button.dataset.filter;
-    filterButtons.forEach((filterButton) => {
-      filterButton.setAttribute('aria-pressed', String(filterButton === button));
-    });
+    localStorage.setItem(filterPreferenceKey, activeFilter);
+    applyFilterPreference(activeFilter);
     render();
   });
 });
@@ -175,4 +193,5 @@ list.addEventListener('click', (event) => {
 });
 
 applyTheme(themePreference ?? (systemTheme.matches ? 'dark' : 'light'));
+applyFilterPreference(activeFilter);
 render();
